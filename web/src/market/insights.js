@@ -7,6 +7,9 @@ import data from "./insights.json";
 
 export const insights = data;
 
+/** The full interactive model (Streamlit), where anyone can run it on Redfin data. */
+export const MODEL_APP_URL = "https://mak-market-model-j4izkgsmbn3razcnpq9zmn.streamlit.app/";
+
 /** Fixed series colors, by submarket order in the snapshot (never by rank). */
 export const SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2"];
 
