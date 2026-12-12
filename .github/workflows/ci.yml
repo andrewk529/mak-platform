@@ -85,7 +85,7 @@ jobs:
 
       # ---- Coverage ----
       - name: Coverage (solidity-coverage)
-        run: npx hardhat coverage --network hardhat
+        run: npx hardhat coverage   # solidity-coverage >= 0.8.7 always uses the built-in network
 
       - name: Upload coverage report
         if: always()
