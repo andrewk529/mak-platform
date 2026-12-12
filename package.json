@@ -22,7 +22,8 @@
     "seed:local": "hardhat run scripts/seed.js --network localhost",
     "web:install": "npm --prefix web install",
     "web": "npm --prefix web run dev",
-    "web:build": "npm --prefix web run build"
+    "web:build": "npm --prefix web run build",
+    "seed:sepolia": "hardhat run scripts/seed.js --network sepolia"
   },
   "keywords": [
     "blockchain",

@@ -54,6 +54,11 @@ a buyer never collects rent earned before they bought, and a seller keeps rent e
 | `PropertyMarketplace` | Primary offering (mints shares on purchase) and secondary listings (seller keeps shares until sold). Pausable, fee capped at 10%. |
 | `RevenueDistribution` | Rent in ETH split pro rata. The token notifies it before every transfer so earnings settle correctly. |
 
+## Online demo for investors
+
+See [DEMO_HOSTING.md](DEMO_HOSTING.md): a hosted link with a **Start demo** button that gives each visitor a
+funded test wallet, so investors need no crypto wallet.
+
 ## Deploying to Sepolia (public testnet)
 
 Free, but needs three things in a local `.env` (never commit it):

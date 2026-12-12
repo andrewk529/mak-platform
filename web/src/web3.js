@@ -1,8 +1,15 @@
-import { BrowserProvider, Contract, JsonRpcProvider, formatEther } from "ethers";
+import { BrowserProvider, Contract, JsonRpcProvider, Wallet, formatEther } from "ethers";
 import deployments from "./contracts/deployment.json";
 
 export const LOCAL_RPC = import.meta.env.VITE_LOCAL_RPC || "http://127.0.0.1:8545";
 export const LOCAL_CHAIN_ID = 31337n;
+
+// Hosted guest mode: a throwaway wallet in the browser, funded with test ETH by /api/fund.
+export const GUEST_CHAIN_ID = import.meta.env.VITE_GUEST_CHAIN_ID || "11155111"; // Sepolia
+export const GUEST_RPC = import.meta.env.VITE_GUEST_RPC_URL || "https://ethereum-sepolia-rpc.publicnode.com";
+export const API_BASE = import.meta.env.VITE_API_BASE || "";
+export const IS_LOCALHOST = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+export const guestAvailable = () => Boolean(deployments[GUEST_CHAIN_ID]);
 
 /** Names for the well-known Hardhat dev accounts used in local demo mode. */
 export const DEMO_ACCOUNTS = ["Platform admin", "Investor 1", "Investor 2", "Investor 3", "Investor 4"];
@@ -40,6 +47,60 @@ export async function connectWallet() {
   if (!dep) throw new Error(`The platform is not deployed on chain ${chainId}. Switch your wallet's network.`);
   const signer = await provider.getSigner();
   return { provider, signer, address: await signer.getAddress(), chainId, dep, ...buildContracts(dep, signer) };
+}
+
+const GUEST_KEY_STORAGE = "mak-demo-guest-key";
+
+function loadGuestKey() {
+  try {
+    return localStorage.getItem(GUEST_KEY_STORAGE);
+  } catch {
+    return null; // storage blocked: the wallet lasts for this visit only
+  }
+}
+
+function saveGuestKey(key) {
+  try {
+    localStorage.setItem(GUEST_KEY_STORAGE, key);
+  } catch {
+    /* ignore */
+  }
+}
+
+export async function postJson(path, body) {
+  const r = await fetch(`${API_BASE}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || `Request failed (${r.status})`);
+  return data;
+}
+
+/**
+ * Guest mode for investors: creates (or reuses) a test-only wallet in this browser
+ * and asks the demo server to top it up with test ETH. No MetaMask needed.
+ */
+export async function connectGuest(onStatus = () => {}) {
+  const dep = deploymentFor(GUEST_CHAIN_ID);
+  if (!dep) throw new Error("The demo is not deployed to the public testnet yet.");
+  const provider = new JsonRpcProvider(GUEST_RPC, Number(GUEST_CHAIN_ID), { staticNetwork: true });
+
+  let key = loadGuestKey();
+  if (!key) {
+    key = Wallet.createRandom().privateKey;
+    saveGuestKey(key);
+  }
+  const signer = new Wallet(key, provider);
+  const address = signer.address;
+
+  if ((await provider.getBalance(address)) === 0n) {
+    onStatus("Sending you free test ETH…");
+    const r = await postJson("/api/fund", { address });
+    if (r.txHash) await provider.waitForTransaction(r.txHash, 1, 120_000);
+  }
+  return { provider, signer, address, chainId: BigInt(GUEST_CHAIN_ID), dep, guest: true, ...buildContracts(dep, signer) };
 }
 
 /** Reads everything the UI needs in one pass. */

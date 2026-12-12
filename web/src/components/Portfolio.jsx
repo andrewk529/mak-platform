@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { parseEther } from "ethers";
-import { fmtEth } from "../web3";
+import { formatEther, parseEther } from "ethers";
+import { fmtEth, postJson } from "../web3";
 
-export default function Portfolio({ ctx, state, send, busy }) {
+export default function Portfolio({ ctx, state, send, busy, refresh, notify, setBusy }) {
   const holdings = state.properties.filter((p) => p.balance > 0n || p.claimable > 0n);
   const totalClaimable = holdings.reduce((s, p) => s + p.claimable, 0n);
   const myListings = state.listings.filter((l) => l.seller.toLowerCase() === ctx.address.toLowerCase());
@@ -11,8 +11,38 @@ export default function Portfolio({ ctx, state, send, busy }) {
     return <p className="text-slate-500">You don't own any shares yet. Buy some on the Properties tab or the Marketplace.</p>;
   }
 
+  const simulateRent = async (propertyId) => {
+    setBusy(true);
+    try {
+      const r = await postJson("/api/simulate-rent", { propertyId });
+      await ctx.provider.waitForTransaction(r.txHash, 1, 120_000);
+      notify("ok", `Rent of ${fmtEth(BigInt(r.amount), 6)} ETH paid to all shareholders. Claim your share below.`);
+      await refresh();
+    } catch (e) {
+      notify("error", e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
+      {ctx.guest && (
+        <div className="card bg-emerald-50 border-emerald-200 text-sm">
+          <div className="font-semibold mb-1">Demo: see rent arrive</div>
+          <p className="text-slate-600 mb-3">
+            In production, the property manager deposits each month's rent. Here you can trigger a small payment, then
+            claim your share.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {holdings.filter((p) => p.balance > 0n).map((p) => (
+              <button key={p.id} className="btn-secondary" disabled={busy} onClick={() => simulateRent(p.id)}>
+                Pay rent on {p.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="grid sm:grid-cols-3 gap-4">
         <Stat label="Properties held" value={holdings.filter((p) => p.balance > 0n).length} />
         <Stat
@@ -92,7 +122,8 @@ export default function Portfolio({ ctx, state, send, busy }) {
 function SellForm({ ctx, state, holdings, send, busy }) {
   const [propertyId, setPropertyId] = useState(holdings[0]?.id ?? 1);
   const [amount, setAmount] = useState(5);
-  const [price, setPrice] = useState("0.05");
+  const start = holdings[0]?.pricePerShare;
+  const [price, setPrice] = useState(start ? formatEther(start) : "0.001");
   if (holdings.length === 0) return null;
 
   const list = async () => {
