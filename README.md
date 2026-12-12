@@ -1,5 +1,7 @@
 > **Try it:** [live demo](https://andrewk529.github.io/mak-platform/) - the real contracts run on a test blockchain inside your browser. No wallet, no sign-up, no real money.
 >
+> **Market model:** [interactive Leverage Index app](https://mak-market-model-j4izkgsmbn3razcnpq9zmn.streamlit.app/) - the model behind the Market Insights tab.
+>
 > **MVP:** the working fractional-ownership demo (contracts, tests, web app, local testnet, Market Insights) is described in [MVP.md](MVP.md).
 
 # MAK Platform - Smart Contracts Documentation
