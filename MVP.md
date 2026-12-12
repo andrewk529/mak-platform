@@ -7,13 +7,55 @@ The MVP proves the core loop of fractional real estate ownership on a test block
 3. **Earn** - the admin deposits rent; each holder can claim their pro-rata share.
 4. **Trade** - holders list shares for resale; other investors buy them (0.5% platform fee).
 
-Everything runs on a free local test blockchain. Nothing here uses real money.
+Everything runs on a free test blockchain. Nothing here uses real money.
 
 > Testnet software for demonstration only. It has not been audited and is not an offer to sell securities.
 
+## Public demo
+
+**https://andrewk529.github.io/mak-platform/**
+
+The public site runs the platform's real compiled contracts on a test blockchain *inside the visitor's
+browser* (EthereumJS, in `web/src/sandbox/`). It deploys the three contracts, loads the same demo data as
+`scripts/seed.js`, and signs in as Investor 1. Visitors can switch to the admin or other investors from the
+header, and the reset button (or a reload) starts over. Nothing leaves the page.
+
+The **Public demo (GitHub Pages)** workflow rebuilds and publishes it on every push to `main` that touches
+`web/`. The site is served from the `gh-pages` branch (Settings → Pages → Source: *Deploy from a branch*,
+`gh-pages` / root).
+
+## Market Insights
+
+The **Market Insights** tab shows the MAK Market Leverage Model's read on each submarket:
+
+- the 0-100 leverage index and its history
+- rate sensitivity, with confidence intervals
+- distance to the months-of-supply tipping point, and the probability a submarket is already past it
+- hot/cold regime
+- the rate lock-in threshold
+- a walk-forward test of how well the model forecasts
+
+Each property card shows a short market read for its location, linked to the tab.
+
+The numbers come from a snapshot, `web/src/market/insights.json`, exported by the model
+(`export_insights.py` in the `mak-market-model` repo). **The current snapshot is synthetic demo data** and is
+labeled as illustrative everywhere it appears. To show real markets:
+
+```bash
+# in mak-market-model, with a Redfin county market tracker downloaded
+python export_insights.py --redfin county_market_tracker.tsv000.gz \
+  --regions "New Castle County, DE" "Kent County, DE" \
+  --locations locations.json --out insights.json
+# locations.json: {"Wilmington, DE": "New Castle County, DE", "Newark, DE": "New Castle County, DE",
+#                  "Dover, DE": "Kent County, DE"}
+cp insights.json ../mak-platform/web/src/market/insights.json
+```
+
+A real export sets `is_demo` to false, which removes the illustrative-data labels.
+
 ## Run it locally (about 5 minutes)
 
-Requires Node.js 20+.
+Requires Node.js 22+ (Hardhat's simulator, EDR, needs it).
 
 ```bash
 npm install          # contracts
@@ -39,9 +81,13 @@ Restarting `npm run node` wipes the chain. Run `deploy:local` and `seed:local` a
 ## Tests
 
 ```bash
-npm test             # 17 tests: shares, offerings, resale, rent distribution
+npm test             # 17 contract tests: shares, offerings, resale, rent distribution
 npm run coverage
+npm run web:test     # 6 tests: the full core loop on the in-browser demo chain
 ```
+
+After changing a contract, run `npm run web:contracts` so the in-browser demo deploys the new bytecode.
+CI fails if `web/src/contracts/sandbox-contracts.json` doesn't match the compiled contracts.
 
 The revenue tests check the rules that matter most to investors: rent is split by ownership,
 a buyer never collects rent earned before they bought, and a seller keeps rent earned before selling.
@@ -85,6 +131,10 @@ on demand once `DEPLOYER_PRIVATE_KEY` and `SEPOLIA_RPC_URL` are set as repositor
 - New web app in `web/` (Vite + React + ethers v6 + Tailwind). The mortgage calculator was rewritten
   because the original file in `src/` was cut off mid-file.
 - CI now builds the web app; the deploy workflow is manual and targets Sepolia (Mumbai was shut down).
+- CI runs on Node 22. Hardhat's simulator (EDR 0.26) requires it, and every contract test failed on Node 20
+  with "Cannot find native binding".
+- Older root-level drafts and duplicates moved to `archive/v0-root-files/`; the first React prototype moved
+  from `src/` to `archive/v0-src/`.
 - Stopped tracking `.env` in git (it held placeholder values only).
 
 ## Before real money - not in this MVP

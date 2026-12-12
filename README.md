@@ -1,4 +1,6 @@
-> **MVP:** the working fractional-ownership demo (contracts, tests, web app, local testnet) is described in [MVP.md](MVP.md).
+> **Try it:** [live demo](https://andrewk529.github.io/mak-platform/) - the real contracts run on a test blockchain inside your browser. No wallet, no sign-up, no real money.
+>
+> **MVP:** the working fractional-ownership demo (contracts, tests, web app, local testnet, Market Insights) is described in [MVP.md](MVP.md).
 
 # MAK Platform - Smart Contracts Documentation
 
