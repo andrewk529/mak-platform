@@ -1,3 +1,5 @@
+> **MVP:** the working fractional-ownership demo (contracts, tests, web app, local testnet) is described in [MVP.md](MVP.md).
+
 # MAK Platform - Smart Contracts Documentation
 
 > **Blockchain infrastructure for fractional real estate ownership**
