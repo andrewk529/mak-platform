@@ -10,12 +10,9 @@ const fs = require("fs");
 const path = require("path");
 const hre = require("hardhat");
 
-const PROPERTIES = [
-  // Fictional demo properties - not real listings.
-  { name: "Demo Rowhome - 100 Example St", location: "Wilmington, DE", shares: 1000, value: "60", price: "0.06" },
-  { name: "Demo Duplex - 200 Sample Ave", location: "Newark, DE", shares: 500, value: "46", price: "0.092" },
-  { name: "Demo Townhouse - 300 Test Ln", location: "Dover, DE", shares: 800, value: "42", price: "0.0525" },
-];
+// Shared with the in-browser demo so both show the same fictional properties.
+const DEMO = require("../web/src/sandbox/demo-data.json");
+const PROPERTIES = DEMO.properties;
 
 async function main() {
   const { ethers } = hre;
@@ -38,15 +35,19 @@ async function main() {
     console.log(`Property ${id}: ${p.name} - ${p.shares} shares @ ${p.price} ETH`);
   }
 
-  // Two investors buy into property 1, then rent is paid.
-  const price1 = (await market.offerings(1)).pricePerShare;
-  await (await market.connect(investor1).buyShares(1, 150, { value: price1 * 150n })).wait();
-  await (await market.connect(investor2).buyShares(1, 50, { value: price1 * 50n })).wait();
-  await (await revenue.depositRevenue(1, { value: ethers.parseEther("1") })).wait();
-
-  // Investor 1 lists 25 shares on the secondary market.
-  await (await token.connect(investor1).setApprovalForAll(await market.getAddress(), true)).wait();
-  await (await market.connect(investor1).list(1, 25, ethers.parseEther("0.07"))).wait();
+  const signers = await ethers.getSigners();
+  for (const b of DEMO.activity.buys) {
+    const price = (await market.offerings(b.property)).pricePerShare;
+    await (await market.connect(signers[b.investor]).buyShares(b.property, b.shares, { value: price * BigInt(b.shares) })).wait();
+  }
+  for (const r of DEMO.activity.rent) {
+    await (await revenue.depositRevenue(r.property, { value: ethers.parseEther(r.eth) })).wait();
+  }
+  for (const l of DEMO.activity.listings) {
+    const w = signers[l.investor];
+    await (await token.connect(w).setApprovalForAll(await market.getAddress(), true)).wait();
+    await (await market.connect(w).list(l.property, l.shares, ethers.parseEther(l.price))).wait();
+  }
 
   console.log(`Seeded. Investor 1: ${investor1.address}  Investor 2: ${investor2.address}`);
 }

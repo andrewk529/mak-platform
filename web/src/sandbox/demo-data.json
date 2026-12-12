@@ -1,0 +1,13 @@
+{
+  "_note": "Fictional demo properties - not real listings. Used by scripts/seed.js (local node) and the in-browser demo.",
+  "properties": [
+    { "name": "Demo Rowhome - 100 Example St", "location": "Wilmington, DE", "shares": 1000, "value": "60", "price": "0.06" },
+    { "name": "Demo Duplex - 200 Sample Ave", "location": "Newark, DE", "shares": 500, "value": "46", "price": "0.092" },
+    { "name": "Demo Townhouse - 300 Test Ln", "location": "Dover, DE", "shares": 800, "value": "42", "price": "0.0525" }
+  ],
+  "activity": {
+    "buys": [{ "investor": 1, "property": 1, "shares": 150 }, { "investor": 2, "property": 1, "shares": 50 }],
+    "rent": [{ "property": 1, "eth": "1" }],
+    "listings": [{ "investor": 1, "property": 1, "shares": 25, "price": "0.07" }]
+  }
+}

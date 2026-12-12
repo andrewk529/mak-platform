@@ -22,7 +22,9 @@
     "seed:local": "hardhat run scripts/seed.js --network localhost",
     "web:install": "npm --prefix web install",
     "web": "npm --prefix web run dev",
-    "web:build": "npm --prefix web run build"
+    "web:build": "npm --prefix web run build",
+    "web:contracts": "hardhat compile && node scripts/export-sandbox-contracts.js",
+    "web:test": "npm --prefix web test"
   },
   "keywords": [
     "blockchain",
@@ -65,7 +67,7 @@
     "dotenv": "^16.3.1"
   },
   "engines": {
-    "node": ">=18.0.0",
+    "node": ">=22.0.0",
     "npm": ">=9.0.0"
   }
 }

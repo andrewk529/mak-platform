@@ -30,6 +30,13 @@ export async function connectLocal(accountIndex = 0) {
   return { provider, signer, address: await signer.getAddress(), chainId, dep, ...buildContracts(dep, signer) };
 }
 
+/** In-browser demo: the chain runs inside this page (see src/sandbox), so no node or wallet is needed. */
+export async function connectSandbox(sandbox, accountIndex = 0) {
+  const { provider, wallets, dep, chainId } = sandbox;
+  const signer = wallets[accountIndex];
+  return { provider, signer, address: signer.address, chainId, dep, ...buildContracts(dep, signer) };
+}
+
 /** Browser wallet (MetaMask etc.), for Sepolia or a local node added to the wallet. */
 export async function connectWallet() {
   if (!window.ethereum) throw new Error("No browser wallet found. Install MetaMask, or use Local demo mode.");
