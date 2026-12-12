@@ -219,6 +219,21 @@ export default function App() {
         ) : null}
       </main>
 
+      <footer className="max-w-6xl mx-auto px-4 pb-8 pt-2 text-xs text-slate-400 flex flex-wrap gap-x-4 gap-y-1">
+        <span>MAK Platform · testnet demo, not an offer to sell securities</span>
+        <span>
+          Where this started:{" "}
+          <a
+            className="underline hover:text-slate-600"
+            href="https://delawarebusinesstimes.com/news/local-property-on-block-chain/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            a local property recorded on a blockchain (Delaware Business Times)
+          </a>
+        </span>
+      </footer>
+
       {toast && (
         <div
           className={`fixed bottom-4 right-4 max-w-md rounded-lg px-4 py-3 text-sm shadow-lg ${

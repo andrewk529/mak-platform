@@ -2,6 +2,8 @@
 >
 > **Market model:** [interactive Leverage Index app](https://mak-market-model-j4izkgsmbn3razcnpq9zmn.streamlit.app/) - the model behind the Market Insights tab.
 >
+> **Background:** [Delaware Business Times coverage](https://delawarebusinesstimes.com/news/local-property-on-block-chain/) of a local property recorded on a blockchain, where this project started.
+>
 > **MVP:** the working fractional-ownership demo (contracts, tests, web app, local testnet, Market Insights) is described in [MVP.md](MVP.md).
 
 # MAK Platform - Smart Contracts Documentation
