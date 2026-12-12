@@ -1,37 +1,70 @@
-const hre = require("hardhat");
+/**
+ * Deploys the MVP core (PropertyToken, RevenueDistribution, PropertyMarketplace),
+ * wires roles, and writes addresses + ABIs to web/src/contracts/deployment.json
+ * so the web app can find them.
+ *
+ *   npx hardhat run scripts/deploy.js --network localhost
+ *   npx hardhat run scripts/deploy.js --network sepolia
+ *
+ * Optional env: TREASURY_ADDRESS (defaults to the deployer).
+ */
 const fs = require("fs");
+const path = require("path");
+const hre = require("hardhat");
 
 async function main() {
-  const [deployer] = await hre.ethers.getSigners();
-  console.log("Deploying contracts with:", deployer.address);
+  const { ethers, network } = hre;
+  const [deployer] = await ethers.getSigners();
+  const treasury = process.env.TREASURY_ADDRESS || deployer.address;
+  console.log(`Deploying to ${network.name} as ${deployer.address}`);
 
-  const PropertyToken = await hre.ethers.getContractFactory("PropertyToken");
-  const propertyToken = await PropertyToken.deploy();
-  await propertyToken.deployed();
-  console.log("PropertyToken deployed:", propertyToken.address);
+  const token = await ethers.deployContract("PropertyToken", ["", deployer.address]);
+  await token.waitForDeployment();
+  const revenue = await ethers.deployContract("RevenueDistribution", [await token.getAddress(), deployer.address]);
+  await revenue.waitForDeployment();
+  const market = await ethers.deployContract("PropertyMarketplace", [
+    await token.getAddress(),
+    treasury,
+    deployer.address,
+  ]);
+  await market.waitForDeployment();
 
-  const PropertyMarketplace = await hre.ethers.getContractFactory("PropertyMarketplace");
-  const propertyMarketplace = await PropertyMarketplace.deploy(propertyToken.address);
-  await propertyMarketplace.deployed();
-  console.log("PropertyMarketplace deployed:", propertyMarketplace.address);
+  await (await token.setTransferHook(await revenue.getAddress())).wait();
+  await (await token.grantRole(await token.MINTER_ROLE(), await market.getAddress())).wait();
 
-  const RevenueDistribution = await hre.ethers.getContractFactory("RevenueDistribution");
-  const revenueDistribution = await RevenueDistribution.deploy(propertyToken.address);
-  await revenueDistribution.deployed();
-  console.log("RevenueDistribution deployed:", revenueDistribution.address);
+  const { chainId } = await ethers.provider.getNetwork();
+  const contracts = {};
+  for (const [name, c] of Object.entries({
+    PropertyToken: token,
+    RevenueDistribution: revenue,
+    PropertyMarketplace: market,
+  })) {
+    const artifact = await hre.artifacts.readArtifact(name);
+    contracts[name] = { address: await c.getAddress(), abi: artifact.abi };
+    console.log(`  ${name}: ${contracts[name].address}`);
+  }
 
-  const deployments = {
-    network: hre.network.name,
-    PropertyToken: { address: propertyToken.address },
-    PropertyMarketplace: { address: propertyMarketplace.address },
-    RevenueDistribution: { address: revenueDistribution.address },
+  const out = path.join(__dirname, "..", "web", "src", "contracts");
+  fs.mkdirSync(out, { recursive: true });
+  const file = path.join(out, "deployment.json");
+  const existing = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+  existing[chainId.toString()] = {
+    network: network.name,
+    deployedAt: new Date().toISOString(),
+    admin: deployer.address,
+    treasury,
+    contracts,
   };
-
-  fs.mkdirSync("./deployments", { recursive: true });
-  fs.writeFileSync(`./deployments/${hre.network.name}.json`, JSON.stringify(deployments, null, 2));
+  fs.writeFileSync(file, JSON.stringify(existing, null, 2));
+  console.log(`Wrote ${path.relative(process.cwd(), file)} (chain ${chainId})`);
+  return contracts;
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { main };

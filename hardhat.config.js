@@ -1,31 +1,29 @@
+// hardhat-toolbox already bundles hardhat-verify, hardhat-gas-reporter,
+// solidity-coverage and typechain, so they are not required separately.
 require("@nomicfoundation/hardhat-toolbox");
-require("@nomicfoundation/hardhat-verify");
-require("@openzeppelin/hardhat-upgrades");
-require("hardhat-gas-reporter");
 require("hardhat-contract-sizer");
-require("solidity-coverage");
 require("dotenv").config();
+
+// Accept either variable name for the deployer key.
+const DEPLOYER_KEY = process.env.PRIVATE_KEY || process.env.DEPLOYER_PK;
+const accounts = DEPLOYER_KEY && /^0x[0-9a-fA-F]{64}$/.test(DEPLOYER_KEY) ? [DEPLOYER_KEY] : [];
 
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
   solidity: {
-    version: "0.8.20",
+    version: "0.8.24",
     settings: {
       optimizer: {
         enabled: true,
         runs: 200,
       },
-      viaIR: true, // Enable IR-based code generator for better optimization
+      evmVersion: "cancun",
     },
   },
   
   networks: {
     hardhat: {
       chainId: 31337,
-      forking: {
-        enabled: false,
-        // url: process.env.MAINNET_RPC_URL || "",
-      },
       mining: {
         auto: true,
         interval: 0,
@@ -37,24 +35,24 @@ module.exports = {
     },
     sepolia: {
       url: process.env.SEPOLIA_RPC_URL || "",
-      accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],
+      accounts,
       chainId: 11155111,
       gasPrice: "auto",
     },
     mainnet: {
       url: process.env.MAINNET_RPC_URL || "",
-      accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],
+      accounts,
       chainId: 1,
       gasPrice: "auto",
     },
     polygon: {
       url: process.env.POLYGON_RPC_URL || "https://polygon-rpc.com",
-      accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],
+      accounts,
       chainId: 137,
     },
     arbitrum: {
       url: process.env.ARBITRUM_RPC_URL || "https://arb1.arbitrum.io/rpc",
-      accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],
+      accounts,
       chainId: 42161,
     },
   },
@@ -77,14 +75,13 @@ module.exports = {
     showTimeSpent: true,
     showMethodSig: true,
     token: "ETH",
-    gasPriceApi: "https://api.etherscan.io/api?module=proxy&action=eth_gasPrice",
     excludeContracts: ["test/"],
   },
   
   contractSizer: {
     alphaSort: true,
     disambiguatePaths: false,
-    runOnCompile: true,
+    runOnCompile: false,
     strict: true,
     only: [],
   },
@@ -99,10 +96,6 @@ module.exports = {
   mocha: {
     timeout: 200000,
     parallel: false, // Set to true for faster testing, but may cause issues with state
-    reporter: "spec",
-    reporterOptions: {
-      output: "test-results.txt",
-    },
   },
   
   // Solidity coverage configuration

@@ -38,3 +38,9 @@ pids
 *.pid
 *.seed
 *.pid.lock
+cache/
+artifacts/
+typechain-types/
+coverage/
+coverage.json
+gas-report.txt
