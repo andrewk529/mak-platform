@@ -36,6 +36,7 @@ The **Market Insights** tab shows the MAK Market Leverage Model's read on each s
 - a walk-forward test of how well the model forecasts
 
 Each property card shows a short market read for its location, linked to the tab.
+The methodology is set out in MAK Working Paper 001 (`web/public/papers/MAK_Working_Paper_001.pdf`, linked from the tab).
 The full interactive model runs at https://mak-market-model-j4izkgsmbn3razcnpq9zmn.streamlit.app/
 (linked from the tab).
 
