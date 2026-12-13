@@ -1,4 +1,4 @@
-import { TrendingUp, Info, ExternalLink } from "lucide-react";
+import { TrendingUp, Info, ExternalLink, FileText } from "lucide-react";
 import { insights, seriesColor, readTone, fmtSigned, MODEL_APP_URL } from "../market/insights";
 import { IndexChart, TippingChart } from "./charts.jsx";
 
@@ -35,9 +35,14 @@ export default function MarketInsights() {
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-semibold flex items-center gap-2"><TrendingUp size={20} /> Market Insights</h2>
-          <a href={MODEL_APP_URL} target="_blank" rel="noopener noreferrer" className="btn-secondary text-sm">
-            Open the full model <ExternalLink size={14} />
-          </a>
+          <div className="flex flex-wrap gap-2">
+            <a href="papers/MAK_Working_Paper_001.pdf" target="_blank" rel="noopener noreferrer" className="btn-secondary text-sm">
+              <FileText size={14} /> Methodology (Working Paper 001)
+            </a>
+            <a href={MODEL_APP_URL} target="_blank" rel="noopener noreferrer" className="btn-secondary text-sm">
+              Open the full model <ExternalLink size={14} />
+            </a>
+          </div>
         </div>
         <p className="text-sm text-slate-500">
           The MAK Market Leverage Index measures who has the upper hand in each submarket, from 0 (buyers) to 100

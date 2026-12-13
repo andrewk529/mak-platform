@@ -2,6 +2,8 @@
 >
 > **Market model:** [interactive Leverage Index app](https://mak-market-model-j4izkgsmbn3razcnpq9zmn.streamlit.app/) - the model behind the Market Insights tab.
 >
+> **Research:** [MAK Working Paper 001: Dynamic Metropolitan Valuation Gradients](web/public/papers/MAK_Working_Paper_001.pdf) (Dec 2026, v0.1) - the methodology behind the Market Leverage Index. Also downloadable from the [live demo](https://andrewk529.github.io/mak-platform/papers/MAK_Working_Paper_001.pdf).
+>
 > **Background:** [Delaware Business Times coverage](https://delawarebusinesstimes.com/news/local-property-on-block-chain/) of a local property recorded on a blockchain, where this project started.
 >
 > **MVP:** the working fractional-ownership demo (contracts, tests, web app, local testnet, Market Insights) is described in [MVP.md](MVP.md).
