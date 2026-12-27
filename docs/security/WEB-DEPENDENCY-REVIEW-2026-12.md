@@ -23,29 +23,25 @@ Nothing merged or deployed; no workflow or permission changed.
 * `npm audit` in `web/`: 7 findings → 5. The high findings are cleared; the remaining 3 critical and 2 moderate are
   development tooling (#1–#3).
 
-## Proposal: Vite 6 and Vitest 4 migration (needs authorization)
+## Vite 6 and Vitest 4 upgrade (applied 27 Dec 2026, owner authorization)
 
-The critical findings cannot be fixed on the current major versions: Vite has no patched 5.x release and the Vitest
-fixes require Vitest 4, which requires Vite 6 or later. A trial in a scratch copy (not committed) kept the existing
-lockfile and changed only these packages:
+* Versions confirmed before installing: Vite 6.4.6 and Vitest 4.1.12 are the newest releases on their lines and the
+  smallest versions that clear every open web advisory (Vite fixed at 6.4.6; @vitest/mocker at 4.1.12; Vitest 4 no
+  longer uses tinypool; Vite 6 uses esbuild 0.25, outside the esbuild advisory range).
+* Installed with a targeted `npm install -D vite@6.4.6 vitest@4.1.12` (npm 11.21.3, because npm 10.9.9 crashes while
+  resolving this peer set). No `--legacy-peer-deps`, no `npm audit fix`, no lockfile regeneration. The resulting
+  lockfile installs cleanly with the npm 10 that ships with Node 22 (`npm ci`), and `npm ls` reports no invalid peers.
+* Lockfile changes are limited to the build and test tooling: vite, esbuild (and its platform binaries), vitest and
+  `@vitest/*`, chai, es-module-lexer, std-env, tinyexec, tinyrainbow; picomatch 4 and fdir now nest under vite.
+  Removed as obsolete: tinypool, vite-node, cac, check-error, deep-eql, loupe, pathval, strip-literal, tinyspy.
+  Unchanged: every `@ethereumjs/*` package, `@noble/*`, ethers, ws, React and lucide-react.
+* Configuration changes: none (`vite.config.js` and the test file are unchanged).
+* Results: tests 6/6; production build ok (1,334,134 bytes, from 1,325,406); Pages-style build
+  (`VITE_DEMO_AUTOSTART=true`) ok; the demo, rendered in headless Chrome, produces identical page text before and
+  after (chain auto-starts, same accounts and balances). `npm audit` in `web/`: 0 findings.
 
-| Trial | Tests | Build | Audit |
-|---|---|---|---|
-| vite 6.4.6 only | 6/6 | ok | 3 left (vitest, @vitest/mocker, tinypool) |
-| vite 6.4.6 + vitest 4.1.12 | 6/6 | ok | 0 |
-
-Compatibility notes:
-
-* `@vitejs/plugin-react` 4.7.0 already accepts Vite 6; Node 22 meets both tools' engines.
-* npm 10.9.9 crashed resolving the new peer set (`Cannot read properties of null (reading 'edgesOut')`), so the
-  trial used `--legacy-peer-deps`, which left one peer mismatch (picomatch 2.3.2 under fdir, which wants ^3 or ^4). A
-  committed migration should resolve cleanly, without that flag, and be reviewed.
-* The bundle grows slightly (1,325,406 → 1,334,134 bytes) and needs a visual check of the demo.
-* Effort: under half a day. Cost: $0.
-
-**Do not regenerate the lockfile or run `npm audit fix --force`.** A fresh lockfile moves `@ethereumjs/*` 10.1.3 →
-10.2.0 and `@noble/*` 1.x → 2.x, and 3 of the 6 demo-chain tests then fail (`missing revert data`). CI is safe today
-only because it installs from the lockfile with `npm ci`. Pinning the `@ethereumjs/*` ranges is a sensible follow-up.
+**Still do not regenerate the lockfile or run `npm audit fix --force`.** A fresh lockfile moves `@ethereumjs/*` to
+10.2.0 and `@noble/*` to 2.x, and 3 of the 6 demo-chain tests then fail. Pinning those ranges is a sensible later step.
 
 ## GitHub Pages workflow (`pages.yml`) review; nothing changed
 
@@ -63,7 +59,7 @@ only because it installs from the lockfile with `npm ci`. Pinning the `@ethereum
 
 ## Remaining and out of scope
 
-* `web/`: 3 critical, 2 moderate (development tooling, above).
+* `web/`: none (audit 0 after the upgrade).
 * Repository root (Hardhat, contracts): 49 findings (7 high, 0 critical); 20 affect production dependencies (4 high:
   `@openzeppelin/contracts`, `@openzeppelin/contracts-upgradeable`, `@chainlink/contracts`, ethers/ws). Not part of
   this authorization. OpenZeppelin advisories need a contract-by-contract review before any upgrade, as they can
