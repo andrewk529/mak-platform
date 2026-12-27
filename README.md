@@ -52,7 +52,7 @@ The MAK Platform smart contract suite enables fractional ownership of real estat
 ├── Solidity ^0.8.20      # Smart contract language
 ├── Hardhat              # Development framework
 ├── OpenZeppelin 5.0     # Security-audited contract libraries
-├── Chainlink            # Price oracles and off-chain data
+├── Chainlink (planned)  # Not a dependency yet; no contract imports it
 └── EIP Standards        # ERC-1155, ERC-20, ERC-2981
 ```
 
@@ -240,7 +240,7 @@ Total Fee (0.5%)
 
 **Key Features**:
 - ✅ Proportional revenue sharing based on ownership percentage
-- ✅ Automated monthly distributions via Chainlink Automation
+- ⏳ Automated monthly distributions via Chainlink Automation (planned; not implemented)
 - ✅ Withdrawal pattern for gas optimization
 - ✅ Emergency withdrawal mechanism
 - ✅ Transparent income tracking
@@ -291,10 +291,12 @@ claimable[user] += userShare - previouslyClaimed[user]
 
 ### **4. PropertyOracle.sol**
 
+*Planned contract: not yet in `contracts/`.*
+
 **Purpose**: Bridge between real-world property data and blockchain.
 
 **Key Features**:
-- ✅ Chainlink Price Feeds for property valuations
+- ⏳ Chainlink Price Feeds for property valuations (planned; not implemented)
 - ✅ MLS (Multiple Listing Service) data integration
 - ✅ Rental income verification
 - ✅ Property condition reports
@@ -333,7 +335,7 @@ function verifyRentalIncome(
 
 **Status**: 🚧 In Development
 - [x] Basic oracle structure
-- [x] Chainlink integration skeleton
+- [ ] Chainlink integration (planned; the unused `@chainlink/contracts` package was removed in Dec 2026 and is re-added when the integration is built)
 - [ ] MLS API integration
 - [ ] Multi-oracle aggregation
 - [ ] Testnet deployment pending

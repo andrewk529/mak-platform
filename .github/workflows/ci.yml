@@ -30,6 +30,10 @@ on:
       - ".github/workflows/ci.yml"
       - "web/**"
 
+# Test-only workflow: the token can read the repository and nothing else.
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
